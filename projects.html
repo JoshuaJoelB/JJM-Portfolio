@@ -52,10 +52,12 @@
         }
         .featured-carousel .carousel-control-prev-icon,
         .featured-carousel .carousel-control-next-icon {
-            background-color: rgba(0,0,0,0.5);
+            width: 2.5rem;
+            height: 2.5rem;
+            background-color: rgba(11,11,15,0.55);
             border-radius: 50%;
-            padding: 1.5rem;
-            background-size: 50%;
+            background-size: 42%;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
         }
         [data-bs-theme="dark"] .featured-carousel .carousel-item {
             background: var(--gray-50);
@@ -63,7 +65,7 @@
         }
         [data-bs-theme="dark"] .featured-carousel .carousel-control-prev-icon,
         [data-bs-theme="dark"] .featured-carousel .carousel-control-next-icon {
-            background-color: rgba(255,255,255,0.3);
+            background-color: rgba(255,255,255,0.18);
         }
 
         /* Category section */
@@ -85,11 +87,6 @@
         /* Project cards in grid */
         .project-card {
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .project-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 22px -14px rgba(0,0,0,0.2);
         }
 
         /* Modal carousel images */
@@ -100,20 +97,17 @@
             background: var(--bs-secondary-bg);
             border-radius: 8px;
         }
-        .modal .carousel-control-prev-icon,
-        .modal .carousel-control-next-icon {
-            background-color: rgba(0,0,0,0.4);
-            border-radius: 50%;
-            padding: 1.5rem;
-            background-size: 50%;
-        }
-        [data-bs-theme="dark"] .modal .carousel-control-prev-icon,
-        [data-bs-theme="dark"] .modal .carousel-control-next-icon {
-            background-color: rgba(255,255,255,0.3);
-        }
     </style>
 </head>
 <body>
+
+    <!-- ============================================================
+    AMBIENT PRISM BACKGROUND - interactive dot matrix
+    ============================================================ -->
+    <canvas id="dot-matrix-canvas" aria-hidden="true"></canvas>
+    <div class="horizon-aurora" aria-hidden="true"></div>
+    <div class="vignette-overlay" aria-hidden="true"></div>
+
 
     <!-- ============================================================
     SKIP LINK
@@ -187,7 +181,7 @@
                     <!-- ============================================================
                     FEATURED PROJECTS CAROUSEL – auto‑slides + next/prev
                     ============================================================ -->
-                    <div id="featuredCarousel" class="carousel slide featured-carousel" data-bs-ride="carousel" data-bs-interval="4000">
+                    <div id="featuredCarousel" class="carousel slide featured-carousel" data-bs-ride="carousel" data-bs-interval="5000">
                         <!-- Indicators -->
                         <div class="carousel-indicators">
                             <button type="button" data-bs-target="#featuredCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
@@ -353,7 +347,7 @@ PROJECT MODALS – WITH PREV/NEXT CONTROLS
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--bs-btn-close-filter);"></button>
             </div>
             <div class="modal-body">
-                <div id="carouselGrayJob" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+                <div id="carouselGrayJob" class="carousel slide">
                     <div class="carousel-indicators">
                         <button type="button" data-bs-target="#carouselGrayJob" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                         <button type="button" data-bs-target="#carouselGrayJob" data-bs-slide-to="1" aria-label="Slide 2"></button>
@@ -401,7 +395,7 @@ PROJECT MODALS – WITH PREV/NEXT CONTROLS
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--bs-btn-close-filter);"></button>
             </div>
             <div class="modal-body">
-                <div id="carouselGMS" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+                <div id="carouselGMS" class="carousel slide">
                     <div class="carousel-indicators">
                         <button type="button" data-bs-target="#carouselGMS" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                         <button type="button" data-bs-target="#carouselGMS" data-bs-slide-to="1" aria-label="Slide 2"></button>
@@ -447,7 +441,7 @@ PROJECT MODALS – WITH PREV/NEXT CONTROLS
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--bs-btn-close-filter);"></button>
             </div>
             <div class="modal-body">
-                <div id="carouselAbibyss" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+                <div id="carouselAbibyss" class="carousel slide">
                     <div class="carousel-indicators">
                         <button type="button" data-bs-target="#carouselAbibyss" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                         <button type="button" data-bs-target="#carouselAbibyss" data-bs-slide-to="1" aria-label="Slide 2"></button>
@@ -493,7 +487,7 @@ PROJECT MODALS – WITH PREV/NEXT CONTROLS
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--bs-btn-close-filter);"></button>
             </div>
             <div class="modal-body">
-                <div id="carouselBaryabin" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+                <div id="carouselBaryabin" class="carousel slide">
                     <div class="carousel-indicators">
                         <button type="button" data-bs-target="#carouselBaryabin" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                         <button type="button" data-bs-target="#carouselBaryabin" data-bs-slide-to="1" aria-label="Slide 2"></button>
@@ -536,7 +530,7 @@ PROJECT MODALS – WITH PREV/NEXT CONTROLS
             <div class="container">
                 <p class="footer-text">© 2026 Joshua Mateo. all rights reserved.</p>
                 <div class="footer-links">
-                    <a href="https://github.com/Wieze" target="_blank" class="footer-link">github</a>
+                    <a href="https://github.com/JoshuaJoelB" target="_blank" class="footer-link">github</a>
                     <a href="https://www.linkedin.com/in/joshua-joel-mateo-208509399/" target="_blank" class="footer-link">linkedin</a>
                     <a href="mailto:mateojoshuajoel@gmail.com" class="footer-link">email</a>
                 </div>

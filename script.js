@@ -79,6 +79,7 @@
     var updateActiveNav = function() {
         var current = '';
         var scrollY = window.pageYOffset || window.scrollY || 0;
+        var page = (window.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '');
         sections.forEach(function(section) {
             var top = section.offsetTop;
             var height = section.clientHeight;
@@ -86,9 +87,10 @@
                 current = section.getAttribute('id');
             }
         });
+        var active = current || page;
         document.querySelectorAll('.nav-link').forEach(function(link) {
             link.classList.remove('active');
-            if (link.getAttribute('data-section') === current) {
+            if (link.getAttribute('data-section') === active) {
                 link.classList.add('active');
             }
         });
@@ -135,8 +137,14 @@ if (certModal) {
             }
 
             if (verifyLink) {
-                verifyLink.href = '#';
-                verifyLink.textContent = 'Verify on ' + issuer + ' →';
+                var verifyUrl = trigger.getAttribute('data-cert-verify');
+                if (verifyUrl) {
+                    verifyLink.href = verifyUrl;
+                    verifyLink.textContent = 'Verify on ' + issuer + ' →';
+                    verifyLink.style.display = '';
+                } else {
+                    verifyLink.style.display = 'none';
+                }
             }
         }
     });
@@ -154,6 +162,174 @@ if (certModal) {
     // Handle navbar loading after fetch
     // The navbar container ID should be 'navbar-container'
     // The actual loading is handled in the HTML script block
+
+    // ============================================================
+    // OBSIDIAN PRISM – interactive dot-matrix background
+    // ============================================================
+    (function initPrismBackground() {
+        var canvas = document.getElementById('dot-matrix-canvas');
+        if (!canvas || !canvas.getContext) return;
+
+        var ctx = canvas.getContext('2d');
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var dots = [];
+        var ripples = [];
+        var pointer = { x: -9999, y: -9999, lastX: -9999, lastY: -9999, active: false };
+
+        var isDark = function() {
+            return document.documentElement.classList.contains('dark');
+        };
+
+        var build = function() {
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            dots = [];
+            var spacing = 22;
+            var cols = Math.ceil(window.innerWidth / spacing);
+            var rows = Math.ceil(window.innerHeight / spacing);
+
+            for (var r = 0; r < rows; r++) {
+                for (var c = 0; c < cols; c++) {
+                    var nx = c / cols;
+                    var ny = r / rows;
+                    // Denser cluster low and right of centre, like the Prism mod
+                    var cluster = Math.exp(-Math.pow((nx - 0.62) * 2.6, 2) - Math.pow((ny - 0.72) * 2.4, 2));
+                    if (Math.random() < 0.24 + cluster * 0.5) {
+                        dots.push({
+                            x: c * spacing,
+                            y: r * spacing,
+                            a: 0.05 + cluster * 0.16 + Math.random() * 0.05,
+                            s: Math.random() > 0.85 ? 1.6 : 1.1
+                        });
+                    }
+                }
+            }
+        };
+
+        var spawn = function(x, y, strength) {
+            if (reduce) return;
+            ripples.push({ x: x, y: y, radius: 0, max: 220 * strength, alpha: 0.5 * strength });
+            if (ripples.length > 8) ripples.shift();
+        };
+
+        window.addEventListener('pointermove', function(e) {
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+            pointer.active = true;
+            var dx = pointer.x - pointer.lastX;
+            var dy = pointer.y - pointer.lastY;
+            if (dx * dx + dy * dy > 34 * 34) {
+                pointer.lastX = pointer.x;
+                pointer.lastY = pointer.y;
+                spawn(pointer.x, pointer.y, 0.8);
+            }
+        }, { passive: true });
+
+        window.addEventListener('pointerdown', function(e) {
+            spawn(e.clientX, e.clientY, 1.2);
+        }, { passive: true });
+
+        window.addEventListener('pointerleave', function() {
+            pointer.active = false;
+        });
+
+        var draw = function() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+            var dark = isDark();
+            var base = dark ? '238, 241, 247' : '11, 11, 15';
+            var wave = dark ? '255, 255, 255' : '11, 11, 15';
+
+            for (var i = ripples.length - 1; i >= 0; i--) {
+                var rp = ripples[i];
+                rp.radius += 4;
+                rp.alpha *= 0.96;
+                if (rp.radius > rp.max || rp.alpha < 0.02) ripples.splice(i, 1);
+            }
+
+            for (var j = 0; j < dots.length; j++) {
+                var d = dots[j];
+                var boost = 0;
+                var ox = 0;
+                var oy = 0;
+
+                if (pointer.active && !reduce) {
+                    var pdx = d.x - pointer.x;
+                    var pdy = d.y - pointer.y;
+                    var pd = Math.hypot(pdx, pdy);
+                    if (pd < 130) boost += (1 - pd / 130) * 0.2;
+                }
+
+                for (var k = 0; k < ripples.length; k++) {
+                    var ring = ripples[k];
+                    var dx = d.x - ring.x;
+                    var dy = d.y - ring.y;
+                    var dist = Math.hypot(dx, dy);
+                    var band = Math.abs(dist - ring.radius);
+                    if (band < 42 && dist > 1) {
+                        var crest = Math.cos((band / 42) * (Math.PI / 2));
+                        var energy = crest * ring.alpha;
+                        boost += energy * 0.5;
+                        ox += (dx / dist) * energy * 3.5;
+                        oy += (dy / dist) * energy * 3.5;
+                    }
+                }
+
+                var alpha = Math.min(0.55, Math.max(0.02, d.a + boost));
+                var size = d.s + boost * 2;
+                ctx.fillStyle = 'rgba(' + (boost > 0.06 ? wave : base) + ', ' + alpha + ')';
+                ctx.fillRect(d.x + ox, d.y + oy, size, size);
+            }
+
+            if (!reduce) requestAnimationFrame(draw);
+        };
+
+        window.addEventListener('resize', build);
+        build();
+        draw();
+    })();
+
+    // ============================================================
+    // GITHUB ACTIVITY HEATMAP (monochrome)
+    // ============================================================
+    (function initGitHubHeatmap() {
+        var grid = document.getElementById('heatGrid');
+        if (!grid) return;
+
+        var totalEl = document.getElementById('heatTotal');
+        var user = 'JoshuaJoelB';
+
+        fetch('https://github-contributions-api.jogruber.de/v4/' + user + '?y=last')
+            .then(function(res) {
+                if (!res.ok) throw new Error('GitHub activity unavailable');
+                return res.json();
+            })
+            .then(function(data) {
+                var days = data.contributions || [];
+                var frag = document.createDocumentFragment();
+
+                days.forEach(function(day) {
+                    var cell = document.createElement('span');
+                    cell.className = 'heat-cell';
+                    cell.setAttribute('data-level', day.level);
+                    cell.title = day.count + (day.count === 1 ? ' contribution on ' : ' contributions on ') + day.date;
+                    frag.appendChild(cell);
+                });
+
+                grid.appendChild(frag);
+
+                var total = data.total ? data.total.lastYear : days.reduce(function(sum, d) { return sum + d.count; }, 0);
+                grid.setAttribute('aria-label', total + ' GitHub contributions in the last year');
+                if (totalEl) totalEl.textContent = total + ' contributions in the last year';
+            })
+            .catch(function() {
+                grid.setAttribute('aria-label', 'GitHub contribution activity could not be loaded');
+                if (totalEl) totalEl.textContent = 'See activity on github.com/' + user;
+            });
+    })();
 
     console.log('✅ script.js loaded successfully');
 

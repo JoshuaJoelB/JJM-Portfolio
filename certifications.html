@@ -36,106 +36,111 @@
         }
         .cert-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 0.5rem 1.5rem;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
         }
         .cert-item {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.4rem 0;
-            border-bottom: 1px solid var(--gray-100);
-            font-size: var(--text-sm);
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--r-md);
+            box-shadow: 0 2px 4px rgba(15, 17, 21, 0.05), 0 12px 24px -12px rgba(15, 17, 21, 0.22);
+            font-family: inherit;
+            color: var(--ink);
+            text-align: center;
             cursor: pointer;
-            transition: background-color 0.15s ease;
-            border-radius: 4px;
-            padding-left: 0.5rem;
-            padding-right: 0.5rem;
+            transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
         }
         .cert-item:hover {
-            background-color: var(--gray-50);
+            border-color: var(--line-strong);
+            box-shadow: 0 4px 8px rgba(15, 17, 21, 0.06), 0 20px 34px -16px rgba(15, 17, 21, 0.26);
+            transform: translateY(-4px);
         }
-        .cert-item:last-child {
-            border-bottom: none;
+        .dark .cert-item {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), 0 14px 28px -14px rgba(0, 0, 0, 0.9);
         }
-        .cert-item .cert-name {
-            font-weight: 500;
-            color: var(--ink);
-            background: none;
-            border: none;
-            padding: 0;
-            font-family: var(--font-mono);
-            font-size: var(--text-sm);
-            text-align: left;
-            flex: 1;
+        .cert-thumb {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 11;
+            object-fit: cover;
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+            filter: grayscale(100%);
+            transition: filter 0.35s ease;
         }
-        .cert-item .cert-issuer {
-            font-family: var(--font-mono);
-            font-size: var(--text-xs);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--gray-400);
-            margin: 0 1rem;
-            white-space: nowrap;
+        .cert-item:hover .cert-thumb,
+        .cert-item:focus-visible .cert-thumb {
+            filter: grayscale(0%);
         }
-        .cert-item .cert-verify {
-            font-family: var(--font-mono);
-            font-size: var(--text-xs);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--gray-400);
-            text-decoration: none;
-            transition: color 0.15s ease;
-            white-space: nowrap;
-            background: none;
-            border: none;
-            padding: 0;
-        }
-        .cert-item .cert-verify:hover {
-            color: var(--ink);
-        }
-        .cert-trigger {
+        .cert-body {
             display: flex;
-            align-items: center;
-            gap: 0.5rem;
             flex: 1;
-            min-width: 0;
+            flex-direction: column;
+            gap: 0.3rem;
+            padding: 0.8rem 0.9rem 0;
         }
-        .cert-trigger .cert-name {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        .cert-name {
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+        .cert-issuer {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--gray-500);
+            line-height: 1.4;
+        }
+        .cert-open {
+            margin-top: auto;
+            padding: 0.6rem 0 0.9rem;
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--gray-500);
+            transition: color 0.2s;
+        }
+        .cert-open::before {
+            content: '( ';
+        }
+        .cert-open::after {
+            content: ' )';
+        }
+        .cert-item:hover .cert-open {
+            color: var(--ink);
         }
         .certificate-preview {
-            background: var(--gray-50);
-            border-radius: 12px;
+            background: var(--surface-sunken);
+            border-radius: var(--r-md);
             padding: 12px;
-            border: 1px solid var(--gray-200);
+            border: 1px solid var(--line);
         }
         .certificate-preview img {
             border-radius: 8px;
-            border: 2px solid var(--gray-200);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-soft);
             background: white;
             max-width: 100%;
             max-height: 320px;
             object-fit: contain;
         }
-        .modal-content {
-            border-radius: 16px;
-        }
-        [data-bs-theme="dark"] .cert-item {
-            border-bottom-color: var(--gray-200);
-        }
-        [data-bs-theme="dark"] .cert-item:hover {
-            background-color: var(--gray-50);
-        }
-        [data-bs-theme="dark"] .cert-item .cert-verify:hover {
-            color: var(--ink);
-        }
     </style>
 </head>
 <body>
+
+    <!-- ============================================================
+    AMBIENT PRISM BACKGROUND - interactive dot matrix
+    ============================================================ -->
+    <canvas id="dot-matrix-canvas" aria-hidden="true"></canvas>
+    <div class="horizon-aurora" aria-hidden="true"></div>
+    <div class="vignette-overlay" aria-hidden="true"></div>
+
 
     <!-- ============================================================
     SKIP LINK
@@ -214,125 +219,117 @@
                         <h3>Courses</h3>
                         <div class="cert-grid">
                             <!-- EMC 401 -->
-                            <div class="cert-item" 
+                            <button type="button" class="cert-item" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#certModal" 
                                  data-cert-name="EMC 401 Midterm Reviewer: Core Network Concepts &amp; Troubleshooting Essentials" 
                                  data-cert-issuer="City College of San Jose Del Monte" 
                                  data-cert-img="Certificates/Course/EMC 401.png"
                                  data-cert-date="September 2026">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">EMC 401 Midterm Reviewer</span>
+                                <img class="cert-thumb" src="Certificates/Course/EMC 401.png" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">EMC 401 Midterm Reviewer</span>
+                                <span class="cert-issuer">City College of San Jose Del Monte</span>
+                                <span class="cert-open">View</span>
                                 </span>
-                                <span class="cert-issuer">CCSJDM</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
+                            </button>
 
                             <!-- GCI -->
-                            <div class="cert-item" 
+                            <button type="button" class="cert-item" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#certModal" 
                                  data-cert-name="GCI World April 2026" 
                                  data-cert-issuer="Matsuo-Iwasawa Lab, UTokyo" 
                                  data-cert-img="Certificates/Course/GCI.png"
                                  data-cert-date="April 2026">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">GCI World April 2026</span>
+                                <img class="cert-thumb" src="Certificates/Course/GCI.png" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">GCI World April 2026</span>
+                                <span class="cert-issuer">Matsuo-Iwasawa Lab, UTokyo</span>
+                                <span class="cert-open">View</span>
                                 </span>
-                                <span class="cert-issuer">UTokyo</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
+                            </button>
 
                             <!-- HTML Essentials -->
-                            <div class="cert-item" 
+                            <button type="button" class="cert-item" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#certModal" 
                                  data-cert-name="HTML Essentials" 
                                  data-cert-issuer="Cisco Networking Academy" 
                                  data-cert-img="Certificates/Course/HTML Essentials.png"
                                  data-cert-date="July 2026">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">HTML Essentials</span>
+                                <img class="cert-thumb" src="Certificates/Course/HTML Essentials.png" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">HTML Essentials</span>
+                                <span class="cert-issuer">Cisco Networking Academy</span>
+                                <span class="cert-open">View</span>
                                 </span>
-                                <span class="cert-issuer">Cisco</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
+                            </button>
 
                             <!-- Intro to Java -->
-                            <div class="cert-item" 
+                            <button type="button" class="cert-item" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#certModal" 
                                  data-cert-name="Intro to Java" 
                                  data-cert-issuer="Sololearn" 
                                  data-cert-img="Certificates/Course/Intro to Java.jpg"
                                  data-cert-date="August 2025">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">Intro to Java</span>
-                                </span>
+                                <img class="cert-thumb" src="Certificates/Course/Intro to Java.jpg" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">Intro to Java</span>
                                 <span class="cert-issuer">Sololearn</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
+                                <span class="cert-open">View</span>
+                                </span>
+                            </button>
 
                             <!-- Java Intermediate -->
-                            <div class="cert-item" 
+                            <button type="button" class="cert-item" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#certModal" 
                                  data-cert-name="Java Intermediate" 
                                  data-cert-issuer="Sololearn" 
                                  data-cert-img="Certificates/Course/Java Intermediate.jpg"
                                  data-cert-date="August 2025">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">Java Intermediate</span>
-                                </span>
+                                <img class="cert-thumb" src="Certificates/Course/Java Intermediate.jpg" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">Java Intermediate</span>
                                 <span class="cert-issuer">Sololearn</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
+                                <span class="cert-open">View</span>
+                                </span>
+                            </button>
 
                             <!-- Introduction to Data Science -->
-                            <div class="cert-item" 
+                            <button type="button" class="cert-item" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#certModal" 
                                  data-cert-name="Introduction to Data Science" 
                                  data-cert-issuer="Cisco Networking Academy" 
                                  data-cert-img="Certificates/Course/Introduction to Data Science.png"
                                  data-cert-date="July 2026">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">Introduction to Data Science</span>
+                                <img class="cert-thumb" src="Certificates/Course/Introduction to Data Science.png" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">Introduction to Data Science</span>
+                                <span class="cert-issuer">Cisco Networking Academy</span>
+                                <span class="cert-open">View</span>
                                 </span>
-                                <span class="cert-issuer">Cisco</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
+                            </button>
 
                             <!-- Introduction to Modern AI -->
-                            <div class="cert-item" 
+                            <button type="button" class="cert-item" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#certModal" 
                                  data-cert-name="Introduction to Modern AI" 
                                  data-cert-issuer="Cisco Networking Academy" 
                                  data-cert-img="Certificates/Course/Introduction to Modern AI.png"
                                  data-cert-date="August 2026">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">Introduction to Modern AI</span>
+                                <img class="cert-thumb" src="Certificates/Course/Introduction to Modern AI.png" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">Introduction to Modern AI</span>
+                                <span class="cert-issuer">Cisco Networking Academy</span>
+                                <span class="cert-open">View</span>
                                 </span>
-                                <span class="cert-issuer">Cisco</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
-
-                            <!-- PRESS START -->
-                            <div class="cert-item" 
-                                 data-bs-toggle="modal" 
-                                 data-bs-target="#certModal" 
-                                 data-cert-name="PRESS START: Game Development in Region 8" 
-                                 data-cert-issuer="DICT Regional Office VIII" 
-                                 data-cert-img="Certificates/Course/PRESS START.png"
-                                 data-cert-date="August 2026">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">PRESS START: Game Dev</span>
-                                </span>
-                                <span class="cert-issuer">DICT</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
-                        </div>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- ===================== SEMINARS ===================== -->
@@ -340,49 +337,68 @@
                         <h3>Seminars</h3>
                         <div class="cert-grid">
                             <!-- 3D Level Design -->
-                            <div class="cert-item" 
+                            <button type="button" class="cert-item" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#certModal" 
                                  data-cert-name="3D Level Design in Unity" 
                                  data-cert-issuer="Google Meet Seminar" 
                                  data-cert-img="Certificates/Seminar/3d Level Design.png"
                                  data-cert-date="May 2026">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">3D Level Design in Unity</span>
+                                <img class="cert-thumb" src="Certificates/Seminar/3d Level Design.png" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">3D Level Design in Unity</span>
+                                <span class="cert-issuer">Google Meet Seminar</span>
+                                <span class="cert-open">View</span>
                                 </span>
-                                <span class="cert-issuer">Seminar</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
+                            </button>
 
                             <!-- Introduction to Unity -->
-                            <div class="cert-item" 
+                            <button type="button" class="cert-item" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#certModal" 
                                  data-cert-name="Introduction to Unity Game Engine" 
                                  data-cert-issuer="Vertexz (BSEMC 4B)" 
                                  data-cert-img="Certificates/Seminar/Introduction to Unity.png"
                                  data-cert-date="April 2026">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">Introduction to Unity Game Engine</span>
+                                <img class="cert-thumb" src="Certificates/Seminar/Introduction to Unity.png" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">Introduction to Unity Game Engine</span>
+                                <span class="cert-issuer">Vertexz (BSEMC 4B)</span>
+                                <span class="cert-open">View</span>
                                 </span>
-                                <span class="cert-issuer">Vertexz</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
+                            </button>
 
                             <!-- Photoshop Essentials -->
-                            <div class="cert-item" 
+                            <button type="button" class="cert-item" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#certModal" 
                                  data-cert-name="Photoshop Essentials" 
                                  data-cert-issuer="BSEMC Students, CCSJDM" 
                                  data-cert-img="Certificates/Seminar/Photoshop Essentials.png"
                                  data-cert-date="April 2026">
-                                <span class="cert-trigger">
-                                    <span class="cert-name">Photoshop Essentials</span>
+                                <img class="cert-thumb" src="Certificates/Seminar/Photoshop Essentials.png" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">Photoshop Essentials</span>
+                                <span class="cert-issuer">BSEMC Students, CCSJDM</span>
+                                <span class="cert-open">View</span>
                                 </span>
-                                <span class="cert-issuer">CCSJDM</span>
-                                <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
-                            </div>
+                            </button>
+
+                            <!-- PRESS START -->
+                            <button type="button" class="cert-item" 
+                                 data-bs-toggle="modal" 
+                                 data-bs-target="#certModal" 
+                                 data-cert-name="PRESS START: Game Development in Region 8" 
+                                 data-cert-issuer="DICT Regional Office VIII" 
+                                 data-cert-img="Certificates/Course/PRESS START.png"
+                                 data-cert-date="August 2026">
+                                <img class="cert-thumb" src="Certificates/Course/PRESS START.png" alt="" loading="lazy" decoding="async">
+                                <span class="cert-body">
+                                <span class="cert-name">PRESS START: Game Dev</span>
+                                <span class="cert-issuer">DICT Regional Office VIII</span>
+                                <span class="cert-open">View</span>
+                                </span>
+                            </button>
                         </div>
                     </div>
 
@@ -426,7 +442,7 @@
             <div class="container">
                 <p class="footer-text">© 2026 Joshua Mateo. all rights reserved.</p>
                 <div class="footer-links">
-                    <a href="https://github.com/Wieze" target="_blank" class="footer-link">github</a>
+                    <a href="https://github.com/JoshuaJoelB" target="_blank" class="footer-link">github</a>
                     <a href="https://www.linkedin.com/in/joshua-joel-mateo-208509399/" target="_blank" class="footer-link">linkedin</a>
                     <a href="mailto:mateojoshuajoel@gmail.com" class="footer-link">email</a>
                 </div>

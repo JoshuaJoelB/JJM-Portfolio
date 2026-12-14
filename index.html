@@ -19,6 +19,14 @@
 <body>
 
     <!-- ============================================================
+    AMBIENT PRISM BACKGROUND - interactive dot matrix
+    ============================================================ -->
+    <canvas id="dot-matrix-canvas" aria-hidden="true"></canvas>
+    <div class="horizon-aurora" aria-hidden="true"></div>
+    <div class="vignette-overlay" aria-hidden="true"></div>
+
+
+    <!-- ============================================================
     SKIP LINK
     ============================================================ -->
     <a href="#main-content" class="skip-link">Skip to content</a>
@@ -80,28 +88,28 @@
         <!-- ============================================================
         UNNUMBERED HERO / ABOUT – no label
         ============================================================ -->
-        <section id="about" class="section" style="padding-top: 0; border-bottom: none;">
+        <section id="about" class="section" style="padding-top: 4rem; border-bottom: none;">
             <div class="container">
                 <div class="animate-in">
-                    <div class="row align-items-start">
+                    <div class="row align-items-center g-5">
                         <!-- Picture -->
                         <div class="col-md-5 col-lg-4 text-center text-md-start mb-4 mb-md-0">
-                            <div style="max-width: 360px; margin: 0 auto;">
-                                <img src="./Joshua.png" alt="Joshua Mateo"
-                                     style="width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; display: block; border-radius: 0; filter: grayscale(100%);" />
+                            <div style="max-width: 340px; margin: 0 auto;">
+                                <img src="./Joshua.png" alt="Joshua Mateo" class="hero-photo" />
                             </div>
                         </div>
                         <!-- Bio -->
                         <div class="col-md-7 col-lg-8">
+                            <span class="hero-eyebrow">creative developer &amp; ui/ux designer</span>
                             <h1 class="display-name">Joshua Joel Mateo</h1>
-                            <p class="label label-muted">creative developer &amp; ui/ux designer · bulacan</p>
+                            <p class="label label-muted">bulacan, philippines</p>
 
-                            <p class="lead-bio">
+                            <p class="lead-bio mt-3">
                                 I'm a creative developer and designer. I build modern web experiences, immersive games, intuitive interfaces, and AI‑powered solutions that people love to use.
                             </p>
                             
                             <div class="social-links mt-4">
-                                <a href="https://github.com/Wieze" target="_blank" class="social-link" aria-label="GitHub"><i class="bi bi-github"></i></a>
+                                <a href="https://github.com/JoshuaJoelB" target="_blank" class="social-link" aria-label="GitHub"><i class="bi bi-github"></i></a>
                                 <a href="https://www.linkedin.com/in/joshua-joel-mateo-208509399/" target="_blank" class="social-link" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
                                 <a href="https://www.instagram.com/jshwa_jwl/" target="_blank" class="social-link" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
                                 <a href="mailto:mateojoshuajoel@gmail.com" class="social-link" aria-label="Email"><i class="bi bi-envelope"></i></a>
@@ -268,7 +276,7 @@ PROJECT MODALS – WITH PREV/NEXT CONTROLS
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--bs-btn-close-filter);"></button>
             </div>
             <div class="modal-body">
-                <div id="carouselGrayJob" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+                <div id="carouselGrayJob" class="carousel slide">
                     <div class="carousel-indicators">
                         <button type="button" data-bs-target="#carouselGrayJob" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                         <button type="button" data-bs-target="#carouselGrayJob" data-bs-slide-to="1" aria-label="Slide 2"></button>
@@ -316,7 +324,7 @@ PROJECT MODALS – WITH PREV/NEXT CONTROLS
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--bs-btn-close-filter);"></button>
             </div>
             <div class="modal-body">
-                <div id="carouselGMS" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+                <div id="carouselGMS" class="carousel slide">
                     <div class="carousel-indicators">
                         <button type="button" data-bs-target="#carouselGMS" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                         <button type="button" data-bs-target="#carouselGMS" data-bs-slide-to="1" aria-label="Slide 2"></button>
@@ -362,7 +370,7 @@ PROJECT MODALS – WITH PREV/NEXT CONTROLS
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--bs-btn-close-filter);"></button>
             </div>
             <div class="modal-body">
-                <div id="carouselAbibyss" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+                <div id="carouselAbibyss" class="carousel slide">
                     <div class="carousel-indicators">
                         <button type="button" data-bs-target="#carouselAbibyss" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                         <button type="button" data-bs-target="#carouselAbibyss" data-bs-slide-to="1" aria-label="Slide 2"></button>
@@ -408,7 +416,7 @@ PROJECT MODALS – WITH PREV/NEXT CONTROLS
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--bs-btn-close-filter);"></button>
             </div>
             <div class="modal-body">
-                <div id="carouselBaryabin" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+                <div id="carouselBaryabin" class="carousel slide">
                     <div class="carousel-indicators">
                         <button type="button" data-bs-target="#carouselBaryabin" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
                         <button type="button" data-bs-target="#carouselBaryabin" data-bs-slide-to="1" aria-label="Slide 2"></button>
@@ -540,21 +548,21 @@ SECTION: STACK (04) – shows 11 items only
                         <div class="cert-card" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-name="HTML Essentials" data-cert-issuer="Cisco Networking Academy" data-cert-img="Certificates/Course/HTML Essentials.png" style="cursor: pointer;">
                             <span class="cert-name">HTML Essentials</span>
                             <span class="cert-issuer label-muted">CISCO</span>
-                            <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
+                            <span class="cert-open">View certificate →</span>
                         </div>
                     </div>
                     <div class="col-12 col-md-4">
                         <div class="cert-card" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-name="Introduction to Data Science" data-cert-issuer="Cisco Networking Academy" data-cert-img="Certificates/Course/Introduction to Data Science.png" style="cursor: pointer;">
                             <span class="cert-name">Introduction to Data Science</span>
                             <span class="cert-issuer label-muted">CISCO</span>
-                            <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
+                            <span class="cert-open">View certificate →</span>
                         </div>
                     </div>
                     <div class="col-12 col-md-4">
                         <div class="cert-card" data-bs-toggle="modal" data-bs-target="#certModal" data-cert-name="Introduction to Modern AI" data-cert-issuer="Cisco Networking Academy" data-cert-img="Certificates/Course/Introduction to Modern AI.png" style="cursor: pointer;">
                             <span class="cert-name">Introduction to Modern AI</span>
                             <span class="cert-issuer label-muted">CISCO</span>
-                            <a href="#" class="cert-verify" onclick="event.stopPropagation();">VERIFY →</a>
+                            <span class="cert-open">View certificate →</span>
                         </div>
                     </div>
                 </div>
@@ -632,8 +640,23 @@ SECTION: AFFILIATIONS (06) – shows only 3
                 </div>
                 <div class="animate-in">
                     <div class="github-card">
-                        <div class="github-header"><i class="bi bi-github"></i><span class="github-handle">@JOSHUA MATEO</span></div>
-                        <div class="github-stats"><span class="github-stat">1,954 CONTRIBUTIONS IN THE LAST YEAR</span></div>
+                        <div class="github-card-head">
+                            <div class="github-header"><i class="bi bi-github"></i><span class="github-handle">@joshuaJoelB</span></div>
+                            <div class="heat-legend" aria-hidden="true">
+                                <span>Less</span>
+                                <span class="heat-cell" data-level="0"></span>
+                                <span class="heat-cell" data-level="1"></span>
+                                <span class="heat-cell" data-level="2"></span>
+                                <span class="heat-cell" data-level="3"></span>
+                                <span class="heat-cell" data-level="4"></span>
+                                <span>More</span>
+                            </div>
+                        </div>
+                        <div class="heat-grid" id="heatGrid" role="img" aria-label="Loading GitHub contribution activity"></div>
+                        <div class="heat-meta">
+                            <span id="heatTotal">Loading contribution activity…</span>
+                            <a href="https://github.com/JoshuaJoelB" target="_blank" rel="noopener">view on github ↗</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -646,7 +669,7 @@ SECTION: AFFILIATIONS (06) – shows only 3
             <div class="container">
                 <p class="footer-text">© 2026 Joshua Mateo. all rights reserved.</p>
                 <div class="footer-links">
-                    <a href="https://github.com/Wieze" target="_blank" class="footer-link">github</a>
+                    <a href="https://github.com/JoshuaJoelB" target="_blank" class="footer-link">github</a>
                     <a href="https://www.linkedin.com/in/joshua-joel-mateo-208509399/" target="_blank" class="footer-link">linkedin</a>
                     <a href="mailto:mateojoshuajoel@gmail.com" class="footer-link">email</a>
                 </div>
